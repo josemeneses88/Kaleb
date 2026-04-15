@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulario del Mesero</title>
+  <link rel="stylesheet" href="/estilos.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">NUEVO PEDIDO</div>
+
+      <section class="section">
+        <h2 class="section-title">Información del pedido</h2>
+        <div class="grid grid-3">
+          <div class="field">
+            <label for="mesero">Mesero</label>
+            <input id="mesero" type="text" value="Juan Pérez" readonly />
+          </div>
+
+          <div class="field">
+            <label for="fecha">Fecha y hora</label>
+            <input id="fecha" type="text" value="15/04/2026 10:45" readonly />
+          </div>
+
+          <div class="field">
+            <label for="pedidoNumero">Pedido N.°</label>
+            <input id="pedidoNumero" type="text" value="P-000523" readonly />
+          </div>
+
+          <div class="field full">
+            <label for="mesa">Mesa</label>
+            <select id="mesa">
+              <option>Mesa 01</option>
+              <option>Mesa 02</option>
+              <option>Mesa 03</option>
+              <option selected>Mesa 05</option>
+              <option>Mesa 06</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-row">
+          <h2 class="section-title no-margin">Detalle del pedido</h2>
+          <button class="btn btn-primary" type="button" id="openModalBtn">+ Agregar ítem</button>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">🍽️</div>
+          <h3>Aún no hay ítems en el pedido</h3>
+          <p>Haz clic en <strong>Agregar ítem</strong> para abrir el modal y registrar el primer producto de la mesa.</p>
+        </div>
+
+        <div id="itemsContainer" class="items-container"></div>
+
+        <div id="summarySection" class="summary-section hidden">
+          <div class="total-box">
+            <span>Total del pedido:</span>
+            <strong id="totalPedido">$ 0</strong>
+          </div>
+
+          <div class="actions single-action">
+            <button class="btn btn-primary full-width" type="button">Enviar pedido a cocina</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="pedidoModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Agregar ítem al pedido</h3>
+        <button type="button" class="icon-btn" id="closeModalBtn">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="grid grid-2">
+          <div class="field full">
+            <label for="tipoComida">Tipo de comida</label>
+            <select id="tipoComida">
+              <option value="">Seleccionar...</option>
+              <option value="desayunos">Desayunos</option>
+              <option value="comidas_rapidas">Comidas rápidas</option>
+              <option value="especiales">Especiales</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="builderDesayunos" class="builder hidden top-space">
+          <div class="grid grid-3">
+            <div class="field">
+              <label for="desayunoBase">Base</label>
+              <select id="desayunoBase">
+                <option value="">Seleccionar...</option>
+                <option value="Tamal" data-price="10000">Tamal</option>
+                <option value="Completo" data-price="12000">Completo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="desayunoBebida">Bebida</label>
+              <select id="desayunoBebida">
+                <option value="">Seleccionar...</option>
+                <option value="Chocolate">Chocolate</option>
+                <option value="Café">Café</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="desayunoComer">De comer</label>
+              <select id="desayunoComer">
+                <option value="">Seleccionar...</option>
+                <option value="Pandebonos">Pandebonos</option>
+                <option value="Almojábanas">Almojábanas</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="builderRapidas" class="builder hidden top-space">
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="rapidaProducto">Producto</label>
+              <select id="rapidaProducto">
+                <option value="">Seleccionar...</option>
+                <option value="Hamburguesa" data-price="10000">Hamburguesa</option>
+                <option value="Perro" data-price="12000">Perro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rapidaAcompanante">Acompañante</label>
+              <select id="rapidaAcompanante">
+                <option value="">Seleccionar...</option>
+                <option value="Pollo">Pollo</option>
+                <option value="Chiriperro">Chiriperro</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="builderEspeciales" class="builder hidden top-space">
+          <div class="grid grid-2">
+            <div class="field full">
+              <label for="especialProducto">Especial</label>
+              <select id="especialProducto">
+                <option value="">Seleccionar...</option>
+                <option value="Espe. Costilla" data-price="16000">Espe. Costilla</option>
+                <option value="Espe. Tilapia" data-price="16000">Espe. Tilapia</option>
+                <option value="Chuleta Pez" data-price="16000">Chuleta Pez</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="description-box top-space">
+          <div class="description-label">Descripción</div>
+          <div class="description-value" id="descripcionPreview">Se generará automáticamente</div>
+        </div>
+
+        <div class="grid grid-2 top-space">
+          <div class="field">
+            <label for="cantidad">Cantidad</label>
+            <input id="cantidad" type="number" min="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="observacion">Observación</label>
+            <input id="observacion" type="text" placeholder="Ej: Sin cebolla" />
+          </div>
+        </div>
+
+        <div class="field top-space">
+          <label>Adiciones (opcional)</label>
+          <div class="check-grid">
+            <label class="check-option"><input type="checkbox" value="Queso" data-price="2000" /> Queso $2.000</label>
+            <label class="check-option"><input type="checkbox" value="Huevo" data-price="2000" /> Huevo $2.000</label>
+            <label class="check-option"><input type="checkbox" value="Jamón" data-price="2000" /> Jamón $2.000</label>
+            <label class="check-option"><input type="checkbox" value="Pollo" data-price="2000" /> Pollo $2.000</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="saveItemBtn">Guardar ítem</button>
+      </div>
+    </div>
+  </div>
+
+  <template id="itemTemplate">
+    <article class="item-box pedido-item">
+      <div class="item-topbar">
+        <div>
+          <div class="item-label">Tipo de comida</div>
+          <div class="item-type" data-role="tipo"></div>
+        </div>
+        <button class="delete-btn" type="button" data-role="delete">🗑</button>
+      </div>
+
+      <div class="description-box">
+        <div class="description-label">Descripción</div>
+        <div class="description-value" data-role="descripcion"></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="field">
+          <label>Cantidad</label>
+          <input type="number" data-role="cantidad" readonly />
+        </div>
+        <div class="field">
+          <label>Observación</label>
+          <input type="text" data-role="observacion" readonly />
+        </div>
+      </div>
+
+      <div class="field top-space" data-role="adicionesWrapper">
+        <label>Adiciones</label>
+        <div class="chips" data-role="adiciones"></div>
+      </div>
+
+      <div class="item-total" data-role="subtotal"></div>
+    </article>
+  </template>
+
+  <script>
+    const modal = document.getElementById('pedidoModal');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const saveItemBtn = document.getElementById('saveItemBtn');
+    const emptyState = document.getElementById('emptyState');
+    const itemsContainer = document.getElementById('itemsContainer');
+    const summarySection = document.getElementById('summarySection');
+    const totalPedido = document.getElementById('totalPedido');
+    const itemTemplate = document.getElementById('itemTemplate');
+
+    const tipoComida = document.getElementById('tipoComida');
+    const descripcionPreview = document.getElementById('descripcionPreview');
+    const cantidad = document.getElementById('cantidad');
+    const observacion = document.getElementById('observacion');
+
+    const builders = {
+      desayunos: document.getElementById('builderDesayunos'),
+      comidas_rapidas: document.getElementById('builderRapidas'),
+      especiales: document.getElementById('builderEspeciales')
+    };
+
+    const desayunoBase = document.getElementById('desayunoBase');
+    const desayunoBebida = document.getElementById('desayunoBebida');
+    const desayunoComer = document.getElementById('desayunoComer');
+    const rapidaProducto = document.getElementById('rapidaProducto');
+    const rapidaAcompanante = document.getElementById('rapidaAcompanante');
+    const especialProducto = document.getElementById('especialProducto');
+    const additionChecks = document.querySelectorAll('.check-option input');
+
+    let totalGeneral = 0;
+
+    function openModal() {
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      resetModal();
+    }
+
+    function resetModal() {
+      tipoComida.value = '';
+      cantidad.value = 1;
+      observacion.value = '';
+      descripcionPreview.textContent = 'Se generará automáticamente';
+      desayunoBase.value = '';
+      desayunoBebida.value = '';
+      desayunoComer.value = '';
+      rapidaProducto.value = '';
+      rapidaAcompanante.value = '';
+      especialProducto.value = '';
+      additionChecks.forEach(check => check.checked = false);
+      Object.values(builders).forEach(builder => builder.classList.add('hidden'));
+    }
+
+    function formatCurrency(value) {
+      return '$ ' + value.toLocaleString('es-CO');
+    }
+
+    function getSelectedText(select) {
+      return select.value ? select.value : '';
+    }
+
+    function getSelectedPrice(select) {
+      const option = select.options[select.selectedIndex];
+      return option && option.dataset.price ? Number(option.dataset.price) : 0;
+    }
+
+    function getCurrentDescription() {
+      if (tipoComida.value === 'desayunos') {
+        return [getSelectedText(desayunoBase), getSelectedText(desayunoBebida), getSelectedText(desayunoComer)].filter(Boolean).join(' + ');
+      }
+      if (tipoComida.value === 'comidas_rapidas') {
+        return [getSelectedText(rapidaProducto), getSelectedText(rapidaAcompanante)].filter(Boolean).join(' + ');
+      }
+      if (tipoComida.value === 'especiales') {
+        return getSelectedText(especialProducto);
+      }
+      return '';
+    }
+
+    function updateDescription() {
+      const description = getCurrentDescription();
+      descripcionPreview.textContent = description || 'Se generará automáticamente';
+    }
+
+    function getCurrentTypeLabel() {
+      const labels = {
+        desayunos: 'Desayunos',
+        comidas_rapidas: 'Comidas rápidas',
+        especiales: 'Especiales'
+      };
+      return labels[tipoComida.value] || '';
+    }
+
+    function getCurrentBasePrice() {
+      if (tipoComida.value === 'desayunos') return getSelectedPrice(desayunoBase);
+      if (tipoComida.value === 'comidas_rapidas') return getSelectedPrice(rapidaProducto);
+      if (tipoComida.value === 'especiales') return getSelectedPrice(especialProducto);
+      return 0;
+    }
+
+    function getSelectedAdditions() {
+      return Array.from(additionChecks)
+        .filter(check => check.checked)
+        .map(check => ({
+          name: check.value,
+          price: Number(check.dataset.price)
+        }));
+    }
+
+    function handleTypeChange() {
+      Object.values(builders).forEach(builder => builder.classList.add('hidden'));
+      if (builders[tipoComida.value]) {
+        builders[tipoComida.value].classList.remove('hidden');
+      }
+      updateDescription();
+    }
+
+    function validateItem() {
+      if (!tipoComida.value) return false;
+      if (tipoComida.value === 'desayunos') {
+        return desayunoBase.value && desayunoBebida.value && desayunoComer.value;
+      }
+      if (tipoComida.value === 'comidas_rapidas') {
+        return rapidaProducto.value && rapidaAcompanante.value;
+      }
+      if (tipoComida.value === 'especiales') {
+        return especialProducto.value;
+      }
+      return false;
+    }
+
+    function addItemToView() {
+      if (!validateItem()) {
+        alert('Completa la selección del ítem antes de guardarlo.');
+        return;
+      }
+
+      const description = getCurrentDescription();
+      const additions = getSelectedAdditions();
+      const qty = Number(cantidad.value) || 1;
+      const basePrice = getCurrentBasePrice();
+      const additionsTotal = additions.reduce((sum, item) => sum + item.price, 0);
+      const subtotal = (basePrice + additionsTotal) * qty;
+
+      const fragment = itemTemplate.content.cloneNode(true);
+      fragment.querySelector('[data-role="tipo"]').textContent = getCurrentTypeLabel();
+      fragment.querySelector('[data-role="descripcion"]').textContent = description;
+      fragment.querySelector('[data-role="cantidad"]').value = qty;
+      fragment.querySelector('[data-role="observacion"]').value = observacion.value || 'Sin observaciones';
+      fragment.querySelector('[data-role="subtotal"]').textContent = 'Subtotal: ' + formatCurrency(subtotal);
+
+      const adicionesWrapper = fragment.querySelector('[data-role="adicionesWrapper"]');
+      const adicionesContainer = fragment.querySelector('[data-role="adiciones"]');
+
+      if (additions.length === 0) {
+        adicionesWrapper.classList.add('hidden');
+      } else {
+        additions.forEach(item => {
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.textContent = item.name + ' ' + formatCurrency(item.price);
+          adicionesContainer.appendChild(chip);
+        });
+      }
+
+      const article = fragment.querySelector('.pedido-item');
+      const deleteBtn = fragment.querySelector('[data-role="delete"]');
+      deleteBtn.addEventListener('click', () => {
+        article.remove();
+        totalGeneral -= subtotal;
+        updateSummary();
+      });
+
+      itemsContainer.appendChild(fragment);
+      totalGeneral += subtotal;
+      updateSummary();
+      closeModal();
+    }
+
+    function updateSummary() {
+      const hasItems = itemsContainer.children.length > 0;
+      emptyState.classList.toggle('hidden', hasItems);
+      summarySection.classList.toggle('hidden', !hasItems);
+      totalPedido.textContent = formatCurrency(totalGeneral);
+    }
+
+    openModalBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    cancelModalBtn.addEventListener('click', closeModal);
+    saveItemBtn.addEventListener('click', addItemToView);
+    tipoComida.addEventListener('change', handleTypeChange);
+
+    [desayunoBase, desayunoBebida, desayunoComer, rapidaProducto, rapidaAcompanante, especialProducto].forEach(select => {
+      select.addEventListener('change', updateDescription);
+    });
+
+    updateSummary();
+  </script>
+</body>
+</html>
