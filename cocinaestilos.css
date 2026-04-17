@@ -1,0 +1,282 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f3f4f3;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #d5d9dd;
+  --line: #e5e7eb;
+  --green: #0f9d58;
+  --green-soft: #e8f7ee;
+  --orange: #f39c12;
+  --orange-soft: #fff4df;
+  --blue-soft: #edf5ff;
+  --blue-text: #1d4ed8;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 32px 16px;
+  background: #ececec;
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid rgba(15, 157, 88, 0.45);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.header {
+  padding: 18px 24px;
+  background: var(--green);
+  color: #ffffff;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.section {
+  padding: 20px;
+}
+
+.section-title {
+  margin: 0 0 14px;
+  color: var(--green);
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.no-margin {
+  margin: 0;
+}
+
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.mini-pill {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.notification {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  font-weight: 700;
+}
+
+.empty-state {
+  padding: 36px 20px;
+  border: 2px dashed #cfd8d3;
+  border-radius: 16px;
+  background: #fafcfa;
+  text-align: center;
+}
+
+.empty-icon {
+  margin-bottom: 12px;
+  font-size: 34px;
+}
+
+.empty-state h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.kitchen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pedido-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.pedido-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+  background: #fafafa;
+}
+
+.pedido-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pedido-code {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.pedido-meta {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.status-badge {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.status-pendiente {
+  background: var(--orange-soft);
+  color: #9a5a00;
+}
+
+.status-listo {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.pedido-body {
+  padding: 18px;
+}
+
+.pedido-detail-title {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pedido-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item-line {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.item-main {
+  font-size: 15px;
+}
+
+.item-sub {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tag {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tag-delivery {
+  background: #fff1cc;
+  color: #9a6700;
+}
+
+.item-total {
+  margin-top: 10px;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: #fff;
+}
+
+.btn-small {
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.btn-disabled {
+  background: #e5e7eb;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  body {
+    padding: 16px 10px;
+  }
+
+  .header {
+    font-size: 24px;
+  }
+
+  .section-row,
+  .pedido-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

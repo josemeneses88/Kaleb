@@ -457,10 +457,18 @@ input[readonly] {
 .pending-status {
   padding: 8px 12px;
   border-radius: 999px;
-  background: #fff4df;
-  color: #9a5a00;
   font-size: 13px;
   font-weight: 700;
+}
+
+.status-pendiente {
+  background: #fff4df;
+  color: #9a5a00;
+}
+
+.status-listo {
+  background: var(--green-soft);
+  color: var(--green);
 }
 
 .detail-summary {
@@ -608,5 +616,222 @@ input[readonly] {
 
   .total-box {
     font-size: 18px;
+ 
+ 
   }
+  /* =====================================================
+   NUEVOS ESTILOS PARA PENDIENTES POR MESA
+   ===================================================== */
+
+.pedidos-section {
+  background: #fbfcfb;
+}
+
+.compact-empty {
+  padding: 24px 16px;
+}
+
+.mini-pill {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pending-groups {
+  display: grid;
+  gap: 16px;
+}
+
+.mesa-group {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.mesa-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #f8faf8;
+  border-bottom: 1px solid var(--line);
+}
+
+.mesa-group-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.mesa-group-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.mesa-group-list {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.pending-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.pending-main {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pending-main-left,
+.pending-main-right {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pending-code {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.pending-time {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pending-status {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.status-pendiente {
+  background: #fff4df;
+  color: #9a5a00;
+}
+
+.status-listo {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+/* =====================================================
+   ESTILOS PARA DETALLE DEL PEDIDO
+   ===================================================== */
+
+.detail-summary {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f8faf8;
+  border: 1px solid var(--line);
+}
+
+.detail-items {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-item-card {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.detail-item-title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.detail-item-sub {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.modal-detail {
+  width: min(680px, 100%);
+}
+
+/* =====================================================
+   BOTÓN PARA LLEVAR
+   ===================================================== */
+
+.toggle-btn {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #ffffff;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.toggle-btn.active {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.inline-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.chip-empty {
+  background: #f3f4f6;
+  color: var(--muted);
+}
+
+.chip-remove {
+  border: none;
+  cursor: pointer;
+}
+
+.chip-delivery {
+  background: #fff1cc;
+  color: #9a6700;
+}
+
+/* =====================================================
+   RESPONSIVE EXTRA
+   ===================================================== */
+
+@media (max-width: 720px) {
+  .pending-main,
+  .mesa-group-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
 }

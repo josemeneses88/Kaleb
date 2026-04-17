@@ -11,21 +11,28 @@
     <div class="card">
       <div class="header">NUEVO PEDIDO</div>
 
+      <!-- ======================================================
+           BLOQUE: INFORMACIÓN GENERAL DEL PEDIDO
+           ====================================================== -->
       <section class="section">
         <h2 class="section-title">Información del pedido</h2>
+
         <div class="grid grid-3">
           <div class="field">
             <label for="mesero">Mesero</label>
             <input id="mesero" type="text" value="Juan Pérez" readonly />
           </div>
+
           <div class="field">
             <label for="fecha">Fecha y hora</label>
-            <input id="fecha" type="text" value="15/04/2026 10:45" readonly />
+            <input id="fecha" type="text" readonly />
           </div>
+
           <div class="field">
-            <label for="pedidoNumero">Pedido N.°</label>
-            <input id="pedidoNumero" type="text" value="P-000523" readonly />
+            <label for="pedidoNumero">Próximo pedido</label>
+            <input id="pedidoNumero" type="text" readonly />
           </div>
+
           <div class="field full">
             <label for="mesa">Mesa</label>
             <select id="mesa">
@@ -34,53 +41,72 @@
               <option>Mesa 03</option>
               <option selected>Mesa 05</option>
               <option>Mesa 06</option>
+              <option>Mesa 07</option>
+              <option>Mesa 08</option>
             </select>
           </div>
         </div>
       </section>
 
+      <!-- ======================================================
+           BLOQUE: CONSTRUCCIÓN DEL PEDIDO ACTUAL
+           ====================================================== -->
       <section class="section">
         <div class="section-row">
           <h2 class="section-title no-margin">Detalle del pedido</h2>
           <button class="btn btn-primary" type="button" id="openModalBtn">+ Agregar ítem</button>
         </div>
 
+        <!-- Estado vacío del pedido actual -->
         <div id="emptyState" class="empty-state">
           <div class="empty-icon">🍽️</div>
           <h3>Aún no hay ítems en el pedido</h3>
-          <p>Haz clic en <strong>Agregar ítem</strong> para abrir el modal y registrar el primer producto de la mesa.</p>
+          <p>Haz clic en <strong>Agregar ítem</strong> para abrir el modal y registrar el primer producto.</p>
         </div>
 
+        <!-- Aquí se pintan los ítems agregados -->
         <div id="itemsContainer" class="items-container"></div>
 
+        <!-- Resumen del pedido actual -->
         <div id="summarySection" class="summary-section hidden">
           <div class="total-box">
             <span>Total del pedido:</span>
             <strong id="totalPedido">$ 0</strong>
           </div>
+
           <div class="actions single-action">
-            <button class="btn btn-primary full-width" type="button" id="registrarPedidoBtn">Registrar pedido</button>
+            <button class="btn btn-primary full-width" type="button" id="registrarPedidoBtn">
+              Registrar pedido
+            </button>
           </div>
         </div>
       </section>
 
+      <!-- ======================================================
+           BLOQUE: PEDIDOS PENDIENTES AGRUPADOS POR MESA
+           ====================================================== -->
       <section class="section pedidos-section">
         <div class="section-row">
           <h2 class="section-title no-margin">Pendientes por entregar</h2>
           <span class="mini-pill" id="pendientesCount">0 pendientes</span>
         </div>
 
+        <!-- Estado vacío cuando no hay pendientes -->
         <div id="sinPendientes" class="empty-state compact-empty">
           <div class="empty-icon">🛎️</div>
           <h3>No hay pedidos pendientes</h3>
-          <p>Los pedidos registrados aparecerán aquí agrupados por mesa.</p>
+          <p>Aquí verás los pedidos agrupados por mesa.</p>
         </div>
 
+        <!-- Lista agrupada por mesa -->
         <div id="pendientesList" class="pending-groups hidden"></div>
       </section>
     </div>
   </div>
 
+  <!-- ======================================================
+       MODAL: AGREGAR / EDITAR ÍTEM
+       ====================================================== -->
   <div class="modal-overlay hidden" id="pedidoModal">
     <div class="modal">
       <div class="modal-header">
@@ -102,6 +128,7 @@
           </div>
         </div>
 
+        <!-- Builder: Desayunos -->
         <div id="builderDesayunos" class="builder hidden top-space">
           <div class="grid grid-3">
             <div class="field">
@@ -131,6 +158,7 @@
           </div>
         </div>
 
+        <!-- Builder: Comidas rápidas -->
         <div id="builderRapidas" class="builder hidden top-space">
           <div class="grid grid-2">
             <div class="field">
@@ -152,6 +180,7 @@
           </div>
         </div>
 
+        <!-- Builder: Almuerzos -->
         <div id="builderAlmuerzos" class="builder hidden top-space">
           <div class="grid grid-3">
             <div class="field">
@@ -182,6 +211,7 @@
           </div>
         </div>
 
+        <!-- Builder: Especiales -->
         <div id="builderEspeciales" class="builder hidden top-space">
           <div class="grid grid-2">
             <div class="field full">
@@ -196,6 +226,7 @@
           </div>
         </div>
 
+        <!-- Descripción automática -->
         <div class="description-box top-space">
           <div class="description-label">Descripción</div>
           <div class="description-value" id="descripcionPreview">Se generará automáticamente</div>
@@ -212,28 +243,36 @@
           </div>
         </div>
 
+        <!-- Adiciones -->
         <div class="field top-space">
           <label for="adicionSelect">Adición</label>
           <select id="adicionSelect">
             <option value="">Seleccionar adición...</option>
           </select>
-          <small id="adicionesHint" class="field-hint">Selecciona primero el tipo de comida para ver las adiciones disponibles.</small>
+          <small id="adicionesHint" class="field-hint">
+            Selecciona primero el tipo de comida para ver las adiciones disponibles.
+          </small>
         </div>
 
         <div class="inline-actions top-space">
-          <button type="button" class="btn btn-secondary btn-small" id="addAdicionBtn">Agregar adición</button>
+          <button type="button" class="btn btn-secondary btn-small" id="addAdicionBtn">
+            Agregar adición
+          </button>
         </div>
 
         <div class="field top-space">
           <label>Adiciones seleccionadas</label>
-          <div id="adicionesPreview" class="chips chips-preview-empty">
+          <div id="adicionesPreview" class="chips">
             <span class="chip chip-empty">No hay adiciones seleccionadas</span>
           </div>
         </div>
 
+        <!-- Para llevar -->
         <div class="field top-space">
           <label>Opciones adicionales</label>
-          <button type="button" id="paraLlevarBtn" class="toggle-btn">Para llevar (+$ 1.000)</button>
+          <button type="button" id="paraLlevarBtn" class="toggle-btn">
+            Para llevar (+$ 1.000)
+          </button>
           <small class="field-hint">Si activas esta opción, el ítem suma $ 1.000.</small>
         </div>
       </div>
@@ -245,12 +284,16 @@
     </div>
   </div>
 
+  <!-- ======================================================
+       MODAL: DETALLE DEL PEDIDO PENDIENTE
+       ====================================================== -->
   <div class="modal-overlay hidden" id="detallePedidoModal">
     <div class="modal modal-detail">
       <div class="modal-header">
         <h3>Detalle del pedido</h3>
         <button type="button" class="icon-btn" id="closeDetalleBtn">×</button>
       </div>
+
       <div class="modal-body">
         <div class="detail-summary">
           <div><strong>Número:</strong> <span id="detalleNumero"></span></div>
@@ -258,14 +301,21 @@
           <div><strong>Hora:</strong> <span id="detalleHora"></span></div>
           <div><strong>Estado:</strong> <span id="detalleEstado"></span></div>
         </div>
+
         <div id="detalleItems" class="detail-items"></div>
       </div>
+
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="cambiarEstadoBtn">Cambiar a entregado</button>
+        <button type="button" class="btn btn-secondary" id="cambiarEstadoBtn">
+          Cambiar a entregado
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- ======================================================
+       TEMPLATE: ÍTEM DEL PEDIDO EN CONSTRUCCIÓN
+       ====================================================== -->
   <template id="itemTemplate">
     <article class="item-box pedido-item">
       <div class="item-topbar">
@@ -307,6 +357,9 @@
     </article>
   </template>
 
+  <!-- ======================================================
+       TEMPLATE: GRUPO DE PEDIDOS POR MESA
+       ====================================================== -->
   <template id="mesaGroupTemplate">
     <div class="mesa-group">
       <div class="mesa-group-header">
@@ -317,6 +370,9 @@
     </div>
   </template>
 
+  <!-- ======================================================
+       TEMPLATE: TARJETA RESUMIDA DE PEDIDO PENDIENTE
+       ====================================================== -->
   <template id="pendienteTemplate">
     <div class="pending-card">
       <button type="button" class="pending-main" data-role="abrir-detalle">
@@ -332,254 +388,410 @@
   </template>
 
   <script>
-    const modal = document.getElementById('pedidoModal');
-    const detallePedidoModal = document.getElementById('detallePedidoModal');
-    const openModalBtn = document.getElementById('openModalBtn');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-    const saveItemBtn = document.getElementById('saveItemBtn');
-    const registrarPedidoBtn = document.getElementById('registrarPedidoBtn');
-    const closeDetalleBtn = document.getElementById('closeDetalleBtn');
-    const cambiarEstadoBtn = document.getElementById('cambiarEstadoBtn');
+    // ============================================================
+    // CLAVES DE LOCALSTORAGE COMPARTIDAS CON LA VISTA COCINA
+    // ============================================================
+    const STORAGE_PEDIDOS = "restaurante_pedidos";
+    const STORAGE_COUNTER = "restaurante_pedido_counter";
 
-    const emptyState = document.getElementById('emptyState');
-    const itemsContainer = document.getElementById('itemsContainer');
-    const summarySection = document.getElementById('summarySection');
-    const totalPedido = document.getElementById('totalPedido');
+    // ============================================================
+    // REFERENCIAS DEL DOM
+    // ============================================================
+    const modal = document.getElementById("pedidoModal");
+    const detallePedidoModal = document.getElementById("detallePedidoModal");
 
-    const pendientesList = document.getElementById('pendientesList');
-    const sinPendientes = document.getElementById('sinPendientes');
-    const pendientesCount = document.getElementById('pendientesCount');
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const saveItemBtn = document.getElementById("saveItemBtn");
+    const registrarPedidoBtn = document.getElementById("registrarPedidoBtn");
+    const closeDetalleBtn = document.getElementById("closeDetalleBtn");
+    const cambiarEstadoBtn = document.getElementById("cambiarEstadoBtn");
 
-    const detalleNumero = document.getElementById('detalleNumero');
-    const detalleMesa = document.getElementById('detalleMesa');
-    const detalleHora = document.getElementById('detalleHora');
-    const detalleEstado = document.getElementById('detalleEstado');
-    const detalleItems = document.getElementById('detalleItems');
+    const emptyState = document.getElementById("emptyState");
+    const itemsContainer = document.getElementById("itemsContainer");
+    const summarySection = document.getElementById("summarySection");
+    const totalPedido = document.getElementById("totalPedido");
 
-    const itemTemplate = document.getElementById('itemTemplate');
-    const mesaGroupTemplate = document.getElementById('mesaGroupTemplate');
-    const pendienteTemplate = document.getElementById('pendienteTemplate');
+    const pendientesList = document.getElementById("pendientesList");
+    const sinPendientes = document.getElementById("sinPendientes");
+    const pendientesCount = document.getElementById("pendientesCount");
 
-    const tipoComida = document.getElementById('tipoComida');
-    const descripcionPreview = document.getElementById('descripcionPreview');
-    const cantidad = document.getElementById('cantidad');
-    const observacion = document.getElementById('observacion');
-    const adicionSelect = document.getElementById('adicionSelect');
-    const addAdicionBtn = document.getElementById('addAdicionBtn');
-    const adicionesHint = document.getElementById('adicionesHint');
-    const adicionesPreview = document.getElementById('adicionesPreview');
-    const paraLlevarBtn = document.getElementById('paraLlevarBtn');
-    const mesaSelect = document.getElementById('mesa');
+    const detalleNumero = document.getElementById("detalleNumero");
+    const detalleMesa = document.getElementById("detalleMesa");
+    const detalleHora = document.getElementById("detalleHora");
+    const detalleEstado = document.getElementById("detalleEstado");
+    const detalleItems = document.getElementById("detalleItems");
 
+    const itemTemplate = document.getElementById("itemTemplate");
+    const mesaGroupTemplate = document.getElementById("mesaGroupTemplate");
+    const pendienteTemplate = document.getElementById("pendienteTemplate");
+
+    const tipoComida = document.getElementById("tipoComida");
+    const descripcionPreview = document.getElementById("descripcionPreview");
+    const cantidad = document.getElementById("cantidad");
+    const observacion = document.getElementById("observacion");
+    const adicionSelect = document.getElementById("adicionSelect");
+    const addAdicionBtn = document.getElementById("addAdicionBtn");
+    const adicionesHint = document.getElementById("adicionesHint");
+    const adicionesPreview = document.getElementById("adicionesPreview");
+    const paraLlevarBtn = document.getElementById("paraLlevarBtn");
+    const mesaSelect = document.getElementById("mesa");
+    const fechaInput = document.getElementById("fecha");
+    const pedidoNumeroInput = document.getElementById("pedidoNumero");
+
+    // ============================================================
+    // BUILDERS POR TIPO DE COMIDA
+    // ============================================================
     const builders = {
-      desayunos: document.getElementById('builderDesayunos'),
-      comidas_rapidas: document.getElementById('builderRapidas'),
-      almuerzos: document.getElementById('builderAlmuerzos'),
-      especiales: document.getElementById('builderEspeciales')
+      desayunos: document.getElementById("builderDesayunos"),
+      comidas_rapidas: document.getElementById("builderRapidas"),
+      almuerzos: document.getElementById("builderAlmuerzos"),
+      especiales: document.getElementById("builderEspeciales")
     };
 
-    const desayunoBase = document.getElementById('desayunoBase');
-    const desayunoBebida = document.getElementById('desayunoBebida');
-    const desayunoComer = document.getElementById('desayunoComer');
-    const rapidaProducto = document.getElementById('rapidaProducto');
-    const rapidaAcompanante = document.getElementById('rapidaAcompanante');
-    const almuerzoEntrada = document.getElementById('almuerzoEntrada');
-    const almuerzoProteina = document.getElementById('almuerzoProteina');
-    const almuerzoBebida = document.getElementById('almuerzoBebida');
-    const especialProducto = document.getElementById('especialProducto');
+    const desayunoBase = document.getElementById("desayunoBase");
+    const desayunoBebida = document.getElementById("desayunoBebida");
+    const desayunoComer = document.getElementById("desayunoComer");
+    const rapidaProducto = document.getElementById("rapidaProducto");
+    const rapidaAcompanante = document.getElementById("rapidaAcompanante");
+    const almuerzoEntrada = document.getElementById("almuerzoEntrada");
+    const almuerzoProteina = document.getElementById("almuerzoProteina");
+    const almuerzoBebida = document.getElementById("almuerzoBebida");
+    const especialProducto = document.getElementById("especialProducto");
 
+    // ============================================================
+    // ADICIONES POR TIPO DE COMIDA
+    // ============================================================
     const adicionesPorTipo = {
       desayunos: [
-        { name: 'Huevo', price: 2000 },
-        { name: 'Chorizo', price: 5000 },
-        { name: 'Ranchero', price: 4000 },
-        { name: 'Queso', price: 2000 }
+        { name: "Huevo", price: 2000 },
+        { name: "Chorizo", price: 5000 },
+        { name: "Ranchero", price: 4000 },
+        { name: "Queso", price: 2000 }
       ],
       comidas_rapidas: [
-        { name: 'Queso', price: 2000 },
-        { name: 'Jamón', price: 2000 },
-        { name: 'Costilla', price: 5000 },
-        { name: 'Pollo', price: 2000 }
+        { name: "Queso", price: 2000 },
+        { name: "Jamón", price: 2000 },
+        { name: "Costilla", price: 5000 },
+        { name: "Pollo", price: 2000 }
       ],
       almuerzos: [
-        { name: 'Arroz', price: 2000 },
-        { name: 'Papa frita', price: 4000 },
-        { name: 'Yuca frita', price: 4000 },
-        { name: 'Jugo', price: 4000 }
+        { name: "Arroz", price: 2000 },
+        { name: "Papa frita", price: 4000 },
+        { name: "Yuca frita", price: 4000 },
+        { name: "Jugo", price: 4000 }
       ],
       especiales: []
     };
 
+    // ============================================================
+    // ESTADO LOCAL DEL PEDIDO EN CONSTRUCCIÓN
+    // ============================================================
     let totalGeneral = 0;
     let editingItemId = null;
     let itemIdCounter = 1;
-    let numeroPedidoConsecutivo = 523;
     let paraLlevarActivo = false;
     let selectedAdditions = [];
     let pedidoDetalleActual = null;
     const itemsData = [];
-    const pedidosPendientes = [];
 
-    function openModal() { modal.classList.remove('hidden'); }
-    function closeModal() { modal.classList.add('hidden'); resetModal(); }
-    function openDetalleModal() { detallePedidoModal.classList.remove('hidden'); }
-    function closeDetalleModal() { detallePedidoModal.classList.add('hidden'); pedidoDetalleActual = null; }
-
-    function resetModal() {
-      editingItemId = null;
-      saveItemBtn.textContent = 'Guardar ítem';
-      tipoComida.value = '';
-      cantidad.value = 1;
-      observacion.value = '';
-      descripcionPreview.textContent = 'Se generará automáticamente';
-      desayunoBase.value = '';
-      desayunoBebida.value = '';
-      desayunoComer.value = '';
-      rapidaProducto.value = '';
-      rapidaAcompanante.value = '';
-      almuerzoEntrada.value = '';
-      almuerzoProteina.value = '';
-      almuerzoBebida.value = '';
-      especialProducto.value = '';
-      selectedAdditions = [];
-      paraLlevarActivo = false;
-      paraLlevarBtn.classList.remove('active');
-      renderAdicionesOptions('');
-      updateAdicionesPreview();
-      Object.values(builders).forEach(builder => builder.classList.add('hidden'));
+    // ============================================================
+    // HELPERS DE LOCALSTORAGE
+    // ============================================================
+    function getPedidosStorage() {
+      return JSON.parse(localStorage.getItem(STORAGE_PEDIDOS) || "[]");
     }
 
-    function formatCurrency(value) { return '$ ' + value.toLocaleString('es-CO'); }
-    function getSelectedText(select) { return select.value ? select.value : ''; }
+    function setPedidosStorage(data) {
+      localStorage.setItem(STORAGE_PEDIDOS, JSON.stringify(data));
+    }
+
+    function getCounterStorage() {
+      return Number(localStorage.getItem(STORAGE_COUNTER) || 523);
+    }
+
+    function setCounterStorage(value) {
+      localStorage.setItem(STORAGE_COUNTER, String(value));
+    }
+
+    // ============================================================
+    // HELPERS GENERALES
+    // ============================================================
+    function formatCurrency(value) {
+      return "$ " + value.toLocaleString("es-CO");
+    }
+
+    function getDateTimeNow() {
+      return new Date().toLocaleString("es-CO");
+    }
+
+    function getHourNow() {
+      return new Date().toLocaleTimeString("es-CO", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function updateHeaderInfo() {
+      fechaInput.value = getDateTimeNow();
+      const nextCounter = getCounterStorage() + 1;
+      pedidoNumeroInput.value = "P-" + String(nextCounter).padStart(6, "0");
+    }
+
+    function openModal() {
+      modal.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      resetModal();
+    }
+
+    function openDetalleModal() {
+      detallePedidoModal.classList.remove("hidden");
+    }
+
+    function closeDetalleModal() {
+      detallePedidoModal.classList.add("hidden");
+      pedidoDetalleActual = null;
+    }
+
+    // ============================================================
+    // RESETEAR MODAL DE AGREGAR ÍTEM
+    // ============================================================
+    function resetModal() {
+      editingItemId = null;
+      saveItemBtn.textContent = "Guardar ítem";
+
+      tipoComida.value = "";
+      cantidad.value = 1;
+      observacion.value = "";
+      descripcionPreview.textContent = "Se generará automáticamente";
+
+      desayunoBase.value = "";
+      desayunoBebida.value = "";
+      desayunoComer.value = "";
+      rapidaProducto.value = "";
+      rapidaAcompanante.value = "";
+      almuerzoEntrada.value = "";
+      almuerzoProteina.value = "";
+      almuerzoBebida.value = "";
+      especialProducto.value = "";
+
+      selectedAdditions = [];
+      paraLlevarActivo = false;
+      paraLlevarBtn.classList.remove("active");
+
+      renderAdicionesOptions("");
+      updateAdicionesPreview();
+
+      Object.values(builders).forEach(builder => builder.classList.add("hidden"));
+    }
+
+    function getSelectedText(select) {
+      return select.value ? select.value : "";
+    }
 
     function getSelectedPrice(select) {
       const option = select.options[select.selectedIndex];
       return option && option.dataset.price ? Number(option.dataset.price) : 0;
     }
 
+    // ============================================================
+    // CONSTRUIR DESCRIPCIÓN AUTOMÁTICA DEL ÍTEM
+    // ============================================================
     function getCurrentDescription() {
-      if (tipoComida.value === 'desayunos') {
-        return [getSelectedText(desayunoBase), getSelectedText(desayunoBebida), getSelectedText(desayunoComer)].filter(Boolean).join(' + ');
+      if (tipoComida.value === "desayunos") {
+        return [getSelectedText(desayunoBase), getSelectedText(desayunoBebida), getSelectedText(desayunoComer)]
+          .filter(Boolean)
+          .join(" + ");
       }
-      if (tipoComida.value === 'comidas_rapidas') {
-        return [getSelectedText(rapidaProducto), getSelectedText(rapidaAcompanante)].filter(Boolean).join(' + ');
+
+      if (tipoComida.value === "comidas_rapidas") {
+        return [getSelectedText(rapidaProducto), getSelectedText(rapidaAcompanante)]
+          .filter(Boolean)
+          .join(" + ");
       }
-      if (tipoComida.value === 'almuerzos') {
-        return [getSelectedText(almuerzoEntrada), getSelectedText(almuerzoProteina), getSelectedText(almuerzoBebida)].filter(Boolean).join(' + ');
+
+      if (tipoComida.value === "almuerzos") {
+        return [getSelectedText(almuerzoEntrada), getSelectedText(almuerzoProteina), getSelectedText(almuerzoBebida)]
+          .filter(Boolean)
+          .join(" + ");
       }
-      if (tipoComida.value === 'especiales') return getSelectedText(especialProducto);
-      return '';
+
+      if (tipoComida.value === "especiales") {
+        return getSelectedText(especialProducto);
+      }
+
+      return "";
     }
 
     function updateDescription() {
       const description = getCurrentDescription();
-      descripcionPreview.textContent = description || 'Se generará automáticamente';
+      descripcionPreview.textContent = description || "Se generará automáticamente";
     }
 
     function getCurrentTypeLabel() {
       const labels = {
-        desayunos: 'Desayunos',
-        comidas_rapidas: 'Comidas rápidas',
-        almuerzos: 'Almuerzos',
-        especiales: 'Especiales'
+        desayunos: "Desayunos",
+        comidas_rapidas: "Comidas rápidas",
+        almuerzos: "Almuerzos",
+        especiales: "Especiales"
       };
-      return labels[tipoComida.value] || '';
+
+      return labels[tipoComida.value] || "";
     }
 
     function getCurrentBasePrice() {
-      if (tipoComida.value === 'desayunos') return getSelectedPrice(desayunoBase);
-      if (tipoComida.value === 'comidas_rapidas') return getSelectedPrice(rapidaProducto);
-      if (tipoComida.value === 'almuerzos') return getSelectedPrice(almuerzoEntrada);
-      if (tipoComida.value === 'especiales') return getSelectedPrice(especialProducto);
+      if (tipoComida.value === "desayunos") return getSelectedPrice(desayunoBase);
+      if (tipoComida.value === "comidas_rapidas") return getSelectedPrice(rapidaProducto);
+      if (tipoComida.value === "almuerzos") return getSelectedPrice(almuerzoEntrada);
+      if (tipoComida.value === "especiales") return getSelectedPrice(especialProducto);
       return 0;
     }
 
+    // ============================================================
+    // ADICIONES
+    // ============================================================
     function renderAdicionesOptions(typeKey) {
       adicionSelect.innerHTML = '<option value="">Seleccionar adición...</option>';
       const options = adicionesPorTipo[typeKey] || [];
 
       if (!typeKey) {
-        adicionesHint.textContent = 'Selecciona primero el tipo de comida para ver las adiciones disponibles.';
+        adicionesHint.textContent = "Selecciona primero el tipo de comida para ver las adiciones disponibles.";
         return;
       }
+
       if (!options.length) {
-        adicionesHint.textContent = 'Este tipo de comida no tiene adiciones configuradas.';
+        adicionesHint.textContent = "Este tipo de comida no tiene adiciones configuradas.";
         return;
       }
 
       adicionesHint.textContent = 'Selecciona una adición de la lista y pulsa "Agregar adición".';
+
       options.forEach(item => {
-        const option = document.createElement('option');
+        const option = document.createElement("option");
         option.value = item.name;
         option.dataset.price = item.price;
-        option.textContent = item.name + ' - ' + formatCurrency(item.price);
+        option.textContent = item.name + " - " + formatCurrency(item.price);
         adicionSelect.appendChild(option);
       });
     }
 
     function updateAdicionesPreview() {
-      adicionesPreview.innerHTML = '';
+      adicionesPreview.innerHTML = "";
+
       if (!selectedAdditions.length) {
-        const chip = document.createElement('span');
-        chip.className = 'chip chip-empty';
-        chip.textContent = 'No hay adiciones seleccionadas';
+        const chip = document.createElement("span");
+        chip.className = "chip chip-empty";
+        chip.textContent = "No hay adiciones seleccionadas";
         adicionesPreview.appendChild(chip);
         return;
       }
 
       selectedAdditions.forEach((item, index) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'chip chip-remove';
-        chip.textContent = item.name + ' ' + formatCurrency(item.price) + ' ×';
-        chip.addEventListener('click', () => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip chip-remove";
+        chip.textContent = item.name + " " + formatCurrency(item.price) + " ×";
+
+        chip.addEventListener("click", () => {
           selectedAdditions.splice(index, 1);
           updateAdicionesPreview();
         });
+
         adicionesPreview.appendChild(chip);
       });
     }
 
     function addSelectedAdicion() {
       const option = adicionSelect.options[adicionSelect.selectedIndex];
+
       if (!option || !option.value) {
-        alert('Selecciona una adición de la lista.');
+        alert("Selecciona una adición de la lista.");
         return;
       }
-      const addition = { name: option.value, price: Number(option.dataset.price || 0) };
-      if (selectedAdditions.some(item => item.name === addition.name)) {
-        alert('Esa adición ya fue agregada.');
+
+      const addition = {
+        name: option.value,
+        price: Number(option.dataset.price || 0)
+      };
+
+      const exists = selectedAdditions.some(item => item.name === addition.name);
+      if (exists) {
+        alert("Esa adición ya fue agregada.");
         return;
       }
+
       selectedAdditions.push(addition);
       updateAdicionesPreview();
-      adicionSelect.value = '';
+      adicionSelect.value = "";
     }
 
+    // ============================================================
+    // CAMBIO DE TIPO DE COMIDA
+    // ============================================================
     function handleTypeChange() {
-      Object.values(builders).forEach(builder => builder.classList.add('hidden'));
-      if (builders[tipoComida.value]) builders[tipoComida.value].classList.remove('hidden');
+      Object.values(builders).forEach(builder => builder.classList.add("hidden"));
+
+      if (builders[tipoComida.value]) {
+        builders[tipoComida.value].classList.remove("hidden");
+      }
+
       selectedAdditions = [];
       renderAdicionesOptions(tipoComida.value);
       updateAdicionesPreview();
       updateDescription();
     }
 
+    // ============================================================
+    // VALIDACIÓN DEL ÍTEM
+    // ============================================================
     function validateItem() {
-      if (!tipoComida.value) return alert('Debes seleccionar el tipo de comida.'), false;
-      if (tipoComida.value === 'desayunos' && !(desayunoBase.value && desayunoBebida.value && desayunoComer.value)) return alert('Completa base, bebida y de comer para el desayuno.'), false;
-      if (tipoComida.value === 'comidas_rapidas' && !(rapidaProducto.value && rapidaAcompanante.value)) return alert('Completa producto y acompañante para comidas rápidas.'), false;
-      if (tipoComida.value === 'almuerzos' && !(almuerzoEntrada.value && almuerzoProteina.value && almuerzoBebida.value)) return alert('Completa entrada, proteína y bebida para el almuerzo.'), false;
-      if (tipoComida.value === 'especiales' && !especialProducto.value) return alert('Selecciona el plato especial.'), false;
-      if (!cantidad.value || Number(cantidad.value) < 1) return alert('La cantidad debe ser mayor a 0.'), false;
+      if (!tipoComida.value) {
+        alert("Debes seleccionar el tipo de comida.");
+        return false;
+      }
+
+      if (tipoComida.value === "desayunos" && !(desayunoBase.value && desayunoBebida.value && desayunoComer.value)) {
+        alert("Completa base, bebida y de comer para el desayuno.");
+        return false;
+      }
+
+      if (tipoComida.value === "comidas_rapidas" && !(rapidaProducto.value && rapidaAcompanante.value)) {
+        alert("Completa producto y acompañante para comidas rápidas.");
+        return false;
+      }
+
+      if (tipoComida.value === "almuerzos" && !(almuerzoEntrada.value && almuerzoProteina.value && almuerzoBebida.value)) {
+        alert("Completa entrada, proteína y bebida para el almuerzo.");
+        return false;
+      }
+
+      if (tipoComida.value === "especiales" && !especialProducto.value) {
+        alert("Selecciona el plato especial.");
+        return false;
+      }
+
+      if (!cantidad.value || Number(cantidad.value) < 1) {
+        alert("La cantidad debe ser mayor a 0.");
+        return false;
+      }
 
       const generatedDescription = getCurrentDescription();
-      if (!generatedDescription) return alert('No se pudo generar la descripción del ítem.'), false;
+      if (!generatedDescription) {
+        alert("No se pudo generar la descripción del ítem.");
+        return false;
+      }
+
       descripcionPreview.textContent = generatedDescription;
       return true;
     }
 
+    // ============================================================
+    // RECOLECTAR DATOS DEL ÍTEM
+    // ============================================================
     function collectFormData() {
       const additionsTotal = selectedAdditions.reduce((sum, item) => sum + item.price, 0);
       const qty = Number(cantidad.value) || 1;
@@ -611,50 +823,40 @@
       };
     }
 
+    // ============================================================
+    // RENDER DE ÍTEMS DEL PEDIDO ACTUAL
+    // ============================================================
     function renderItems() {
-      itemsContainer.innerHTML = '';
+      itemsContainer.innerHTML = "";
+
       itemsData.forEach(item => {
         const fragment = itemTemplate.content.cloneNode(true);
+
         fragment.querySelector('[data-role="tipo"]').textContent = item.typeLabel;
         fragment.querySelector('[data-role="descripcion"]').textContent = item.description;
         fragment.querySelector('[data-role="cantidad"]').value = item.quantity;
-        fragment.querySelector('[data-role="observacion"]').value = item.observation || 'Sin observaciones';
-        fragment.querySelector('[data-role="subtotal"]').textContent = 'Subtotal: ' + formatCurrency(item.subtotal);
+        fragment.querySelector('[data-role="observacion"]').value = item.observation || "Sin observaciones";
+        fragment.querySelector('[data-role="subtotal"]').textContent = "Subtotal: " + formatCurrency(item.subtotal);
 
         const adicionesWrapper = fragment.querySelector('[data-role="adicionesWrapper"]');
         const adicionesContainer = fragment.querySelector('[data-role="adiciones"]');
+
         if (!item.additions.length) {
-          adicionesWrapper.classList.add('hidden');
+          adicionesWrapper.classList.add("hidden");
         } else {
           item.additions.forEach(addition => {
-            const chip = document.createElement('span');
-            chip.className = 'chip';
-            chip.textContent = addition.name + ' ' + formatCurrency(addition.price);
+            const chip = document.createElement("span");
+            chip.className = "chip";
+            chip.textContent = addition.name + " " + formatCurrency(addition.price);
             adicionesContainer.appendChild(chip);
           });
         }
 
         const paraLlevarWrapper = fragment.querySelector('[data-role="paraLlevarWrapper"]');
-        if (item.paraLlevar) paraLlevarWrapper.classList.remove('hidden');
+        if (item.paraLlevar) {
+          paraLlevarWrapper.classList.remove("hidden");
+        }
 
-        const actions = document.createElement('div');
-        actions.className = 'item-topbar-actions';
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'edit-btn icon-action';
-        editBtn.textContent = '✏️';
-        editBtn.addEventListener('click', () => editItem(item.id));
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'delete-btn icon-action';
-        deleteBtn.textContent = '🗑';
-        deleteBtn.addEventListener('click', () => removeItem(item.id));
-
-        actions.appendChild(editBtn);
-        actions.appendChild(deleteBtn);
-        fragment.querySelector('.item-topbar').appendChild(actions);
         itemsContainer.appendChild(fragment);
       });
 
@@ -662,16 +864,28 @@
       updateSummary();
     }
 
+    // ============================================================
+    // GUARDAR / ACTUALIZAR ÍTEM
+    // ============================================================
     function saveItem() {
       if (!validateItem()) return;
+
       const formData = collectFormData();
       const existingIndex = itemsData.findIndex(item => item.id === formData.id);
-      if (existingIndex >= 0) itemsData[existingIndex] = formData;
-      else itemsData.push(formData);
+
+      if (existingIndex >= 0) {
+        itemsData[existingIndex] = formData;
+      } else {
+        itemsData.push(formData);
+      }
+
       renderItems();
       closeModal();
     }
 
+    // ============================================================
+    // EDITAR / ELIMINAR ÍTEMS DEL PEDIDO ACTUAL
+    // ============================================================
     function removeItem(itemId) {
       const index = itemsData.findIndex(item => item.id === itemId);
       if (index >= 0) {
@@ -685,26 +899,28 @@
       if (!item) return;
 
       editingItemId = item.id;
-      saveItemBtn.textContent = 'Actualizar ítem';
+      saveItemBtn.textContent = "Actualizar ítem";
       openModal();
 
       tipoComida.value = item.typeKey;
       handleTypeChange();
-      desayunoBase.value = item.selections.desayunoBase || '';
-      desayunoBebida.value = item.selections.desayunoBebida || '';
-      desayunoComer.value = item.selections.desayunoComer || '';
-      rapidaProducto.value = item.selections.rapidaProducto || '';
-      rapidaAcompanante.value = item.selections.rapidaAcompanante || '';
-      almuerzoEntrada.value = item.selections.almuerzoEntrada || '';
-      almuerzoProteina.value = item.selections.almuerzoProteina || '';
-      almuerzoBebida.value = item.selections.almuerzoBebida || '';
-      especialProducto.value = item.selections.especialProducto || '';
+
+      desayunoBase.value = item.selections.desayunoBase || "";
+      desayunoBebida.value = item.selections.desayunoBebida || "";
+      desayunoComer.value = item.selections.desayunoComer || "";
+      rapidaProducto.value = item.selections.rapidaProducto || "";
+      rapidaAcompanante.value = item.selections.rapidaAcompanante || "";
+      almuerzoEntrada.value = item.selections.almuerzoEntrada || "";
+      almuerzoProteina.value = item.selections.almuerzoProteina || "";
+      almuerzoBebida.value = item.selections.almuerzoBebida || "";
+      especialProducto.value = item.selections.especialProducto || "";
 
       cantidad.value = item.quantity;
-      observacion.value = item.observation || '';
+      observacion.value = item.observation || "";
       selectedAdditions = [...item.additions];
       paraLlevarActivo = !!item.paraLlevar;
-      paraLlevarBtn.classList.toggle('active', paraLlevarActivo);
+      paraLlevarBtn.classList.toggle("active", paraLlevarActivo);
+
       renderAdicionesOptions(item.typeKey);
       updateAdicionesPreview();
       updateDescription();
@@ -712,38 +928,50 @@
 
     function updateSummary() {
       const hasItems = itemsData.length > 0;
-      emptyState.classList.toggle('hidden', hasItems);
-      summarySection.classList.toggle('hidden', !hasItems);
+      emptyState.classList.toggle("hidden", hasItems);
+      summarySection.classList.toggle("hidden", !hasItems);
       totalPedido.textContent = formatCurrency(totalGeneral);
     }
 
-    function generarHoraActual() {
-      return new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-    }
-
+    // ============================================================
+    // REGISTRAR PEDIDO EN LOCALSTORAGE
+    // ============================================================
     function registrarPedido() {
       if (itemsData.length === 0) {
-        alert('Debes agregar al menos un ítem antes de registrar el pedido.');
+        alert("Debes agregar al menos un ítem antes de registrar el pedido.");
         return;
       }
 
-      numeroPedidoConsecutivo += 1;
+      const nextCounter = getCounterStorage() + 1;
+
       const nuevoPedido = {
-        id: 'P-' + String(numeroPedidoConsecutivo).padStart(6, '0'),
+        id: "P-" + String(nextCounter).padStart(6, "0"),
         mesa: mesaSelect.value,
-        hora: generarHoraActual(),
-        estado: 'Pendiente',
+        hora: getHourNow(),
+        estado: "Pendiente",
+        origen: "Mesero",
         items: structuredClone(itemsData)
       };
 
-      pedidosPendientes.push(nuevoPedido);
+      const pedidos = getPedidosStorage();
+      pedidos.push(nuevoPedido);
+
+      setPedidosStorage(pedidos);
+      setCounterStorage(nextCounter);
+
+      // Limpiar pedido actual después de registrarlo
       itemsData.length = 0;
       renderItems();
       renderPendientes();
+      updateHeaderInfo();
     }
 
+    // ============================================================
+    // AGRUPAR PEDIDOS POR MESA
+    // ============================================================
     function agruparPorMesa(lista) {
       const grupos = {};
+
       lista.forEach(pedido => {
         if (!grupos[pedido.mesa]) grupos[pedido.mesa] = [];
         grupos[pedido.mesa].push(pedido);
@@ -751,8 +979,8 @@
 
       return Object.keys(grupos)
         .sort((a, b) => {
-          const mesaA = parseInt(String(a).replace(/\\D/g, ''), 10) || 0;
-          const mesaB = parseInt(String(b).replace(/\\D/g, ''), 10) || 0;
+          const mesaA = parseInt(String(a).replace(/\D/g, ""), 10) || 0;
+          const mesaB = parseInt(String(b).replace(/\D/g, ""), 10) || 0;
           return mesaA - mesaB;
         })
         .map(mesa => ({
@@ -761,13 +989,20 @@
         }));
     }
 
+    // ============================================================
+    // RENDER DE PENDIENTES DESDE LOCALSTORAGE
+    // ============================================================
     function renderPendientes() {
-      pendientesList.innerHTML = '';
-      const activos = pedidosPendientes.filter(p => p.estado !== 'Entregado');
+      pendientesList.innerHTML = "";
 
-      pendientesCount.textContent = activos.length + (activos.length === 1 ? ' pendiente' : ' pendientes');
-      sinPendientes.classList.toggle('hidden', activos.length > 0);
-      pendientesList.classList.toggle('hidden', activos.length === 0);
+      const pedidos = getPedidosStorage();
+
+      // Mostrar todos menos entregados
+      const activos = pedidos.filter(p => p.estado !== "Entregado");
+
+      pendientesCount.textContent = activos.length + (activos.length === 1 ? " pendiente" : " pendientes");
+      sinPendientes.classList.toggle("hidden", activos.length > 0);
+      pendientesList.classList.toggle("hidden", activos.length === 0);
 
       const grupos = agruparPorMesa(activos);
 
@@ -775,16 +1010,25 @@
         const grupoFragment = mesaGroupTemplate.content.cloneNode(true);
         grupoFragment.querySelector('[data-role="mesaTitulo"]').textContent = grupo.mesa;
         grupoFragment.querySelector('[data-role="mesaCantidad"]').textContent =
-          grupo.pedidos.length + (grupo.pedidos.length === 1 ? ' pedido' : ' pedidos');
+          grupo.pedidos.length + (grupo.pedidos.length === 1 ? " pedido" : " pedidos");
 
         const mesaPedidos = grupoFragment.querySelector('[data-role="mesaPedidos"]');
 
         grupo.pedidos.forEach(pedido => {
           const fragment = pendienteTemplate.content.cloneNode(true);
+
           fragment.querySelector('[data-role="codigo"]').textContent = pedido.id;
-          fragment.querySelector('[data-role="hora"]').textContent = 'Hora: ' + pedido.hora;
+          fragment.querySelector('[data-role="hora"]').textContent = "Hora: " + pedido.hora;
           fragment.querySelector('[data-role="estado"]').textContent = pedido.estado;
-          fragment.querySelector('[data-role="abrir-detalle"]').addEventListener('click', () => abrirDetallePedido(pedido.id));
+
+          const estadoEl = fragment.querySelector('[data-role="estado"]');
+          if (pedido.estado === "Pendiente") estadoEl.classList.add("status-pendiente");
+          if (pedido.estado === "Por entregar a la mesa") estadoEl.classList.add("status-listo");
+
+          fragment.querySelector('[data-role="abrir-detalle"]').addEventListener("click", () => {
+            abrirDetallePedido(pedido.id);
+          });
+
           mesaPedidos.appendChild(fragment);
         });
 
@@ -792,22 +1036,30 @@
       });
     }
 
+    // ============================================================
+    // ABRIR DETALLE DE UN PEDIDO
+    // ============================================================
     function abrirDetallePedido(pedidoId) {
-      const pedido = pedidosPendientes.find(p => p.id === pedidoId);
+      const pedidos = getPedidosStorage();
+      const pedido = pedidos.find(p => p.id === pedidoId);
       if (!pedido) return;
 
       pedidoDetalleActual = pedido;
+
       detalleNumero.textContent = pedido.id;
       detalleMesa.textContent = pedido.mesa;
       detalleHora.textContent = pedido.hora;
       detalleEstado.textContent = pedido.estado;
-      detalleItems.innerHTML = '';
+      detalleItems.innerHTML = "";
 
       pedido.items.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'detail-item-card';
+        const card = document.createElement("div");
+        card.className = "detail-item-card";
+
         const adiciones = item.additions.length
-          ? '<div class="detail-tags">' + item.additions.map(a => '<span class="chip">' + a.name + ' ' + formatCurrency(a.price) + '</span>').join('') + '</div>'
+          ? '<div class="detail-tags">' +
+              item.additions.map(a => '<span class="chip">' + a.name + ' ' + formatCurrency(a.price) + '</span>').join('') +
+            '</div>'
           : '';
 
         const paraLlevar = item.paraLlevar
@@ -821,39 +1073,79 @@
           ${paraLlevar}
           <div class="detail-item-total">Subtotal: ${formatCurrency(item.subtotal)}</div>
         `;
+
         detalleItems.appendChild(card);
       });
 
-      cambiarEstadoBtn.disabled = pedido.estado === 'Entregado';
-      cambiarEstadoBtn.textContent = pedido.estado === 'Entregado' ? 'Ya entregado' : 'Cambiar a entregado';
+      // Solo se puede entregar si cocina ya lo marcó listo
+      const puedeEntregar = pedido.estado === "Por entregar a la mesa";
+      cambiarEstadoBtn.disabled = !puedeEntregar;
+      cambiarEstadoBtn.textContent = puedeEntregar ? "Cambiar a entregado" : "Esperando cocina";
+
       openDetalleModal();
     }
 
+    // ============================================================
+    // MARCAR PEDIDO COMO ENTREGADO
+    // ============================================================
     function marcarEntregado() {
       if (!pedidoDetalleActual) return;
-      pedidoDetalleActual.estado = 'Entregado';
+
+      const pedidos = getPedidosStorage();
+      const index = pedidos.findIndex(p => p.id === pedidoDetalleActual.id);
+      if (index < 0) return;
+
+      pedidos[index].estado = "Entregado";
+      setPedidosStorage(pedidos);
+
       closeDetalleModal();
       renderPendientes();
     }
 
-    paraLlevarBtn.addEventListener('click', () => {
+    // ============================================================
+    // EVENTOS
+    // ============================================================
+    paraLlevarBtn.addEventListener("click", () => {
       paraLlevarActivo = !paraLlevarActivo;
-      paraLlevarBtn.classList.toggle('active', paraLlevarActivo);
+      paraLlevarBtn.classList.toggle("active", paraLlevarActivo);
     });
 
-    openModalBtn.addEventListener('click', openModal);
-    closeModalBtn.addEventListener('click', closeModal);
-    cancelModalBtn.addEventListener('click', closeModal);
-    saveItemBtn.addEventListener('click', saveItem);
-    registrarPedidoBtn.addEventListener('click', registrarPedido);
-    addAdicionBtn.addEventListener('click', addSelectedAdicion);
-    tipoComida.addEventListener('change', handleTypeChange);
-    closeDetalleBtn.addEventListener('click', closeDetalleModal);
-    cambiarEstadoBtn.addEventListener('click', marcarEntregado);
+    openModalBtn.addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+    cancelModalBtn.addEventListener("click", closeModal);
+    saveItemBtn.addEventListener("click", saveItem);
+    registrarPedidoBtn.addEventListener("click", registrarPedido);
+    addAdicionBtn.addEventListener("click", addSelectedAdicion);
+    tipoComida.addEventListener("change", handleTypeChange);
+    closeDetalleBtn.addEventListener("click", closeDetalleModal);
+    cambiarEstadoBtn.addEventListener("click", marcarEntregado);
 
-    [desayunoBase, desayunoBebida, desayunoComer, rapidaProducto, rapidaAcompanante, almuerzoEntrada, almuerzoProteina, almuerzoBebida, especialProducto]
-      .forEach(select => select.addEventListener('change', updateDescription));
+    [
+      desayunoBase,
+      desayunoBebida,
+      desayunoComer,
+      rapidaProducto,
+      rapidaAcompanante,
+      almuerzoEntrada,
+      almuerzoProteina,
+      almuerzoBebida,
+      especialProducto
+    ].forEach(select => {
+      select.addEventListener("change", updateDescription);
+    });
 
+    // Escuchar cambios hechos desde la pestaña de cocina
+    window.addEventListener("storage", (event) => {
+      if (event.key === STORAGE_PEDIDOS || event.key === STORAGE_COUNTER) {
+        renderPendientes();
+        updateHeaderInfo();
+      }
+    });
+
+    // ============================================================
+    // INICIO
+    // ============================================================
+    updateHeaderInfo();
     updateSummary();
     renderPendientes();
   </script>

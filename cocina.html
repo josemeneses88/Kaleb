@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vista Cocina</title>
+  <link rel="stylesheet" href="cocinaestilos.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">COCINA</div>
+
+      <section class="section">
+        <div class="section-row">
+          <h2 class="section-title no-margin">Pedidos registrados</h2>
+          <span class="mini-pill" id="contadorPedidos">0 pedidos</span>
+        </div>
+
+        <!-- Notificación visual temporal -->
+        <div id="notificacionMesero" class="notification hidden">
+          Pedido listo. Notificar al mesero para entregar a la mesa.
+        </div>
+
+        <!-- Estado vacío -->
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">🍳</div>
+          <h3>No hay pedidos en cocina</h3>
+          <p>Los pedidos registrados por los meseros aparecerán aquí por orden de llegada.</p>
+        </div>
+
+        <!-- Lista dinámica -->
+        <div id="listaPedidos" class="kitchen-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Template para cada pedido -->
+  <template id="pedidoTemplate">
+    <article class="pedido-card">
+      <div class="pedido-head">
+        <div>
+          <div class="pedido-code" data-role="codigo"></div>
+          <div class="pedido-meta">
+            <span data-role="mesa"></span>
+            <span>•</span>
+            <span data-role="hora"></span>
+          </div>
+        </div>
+
+        <div class="pedido-head-right">
+          <span class="status-badge" data-role="estado"></span>
+          <button class="btn btn-primary btn-small" type="button" data-role="cambiarEstadoBtn">
+            Marcar por entregar
+          </button>
+        </div>
+      </div>
+
+      <div class="pedido-body">
+        <div class="pedido-detail-title">Detalle del pedido</div>
+        <div class="pedido-items" data-role="items"></div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    // ------------------------------------------------------------
+    // CLAVE COMPARTIDA CON LA VISTA DEL MESERO
+    // ------------------------------------------------------------
+    const STORAGE_PEDIDOS = "restaurante_pedidos";
+
+    // ------------------------------------------------------------
+    // REFERENCIAS DEL DOM
+    // ------------------------------------------------------------
+    const listaPedidos = document.getElementById("listaPedidos");
+    const emptyState = document.getElementById("emptyState");
+    const contadorPedidos = document.getElementById("contadorPedidos");
+    const notificacionMesero = document.getElementById("notificacionMesero");
+    const pedidoTemplate = document.getElementById("pedidoTemplate");
+
+    // ------------------------------------------------------------
+    // LEER PEDIDOS DESDE LOCALSTORAGE
+    // ------------------------------------------------------------
+    function getPedidosStorage() {
+      return JSON.parse(localStorage.getItem(STORAGE_PEDIDOS) || "[]");
+    }
+
+    // ------------------------------------------------------------
+    // GUARDAR PEDIDOS EN LOCALSTORAGE
+    // ------------------------------------------------------------
+    function setPedidosStorage(data) {
+      localStorage.setItem(STORAGE_PEDIDOS, JSON.stringify(data));
+    }
+
+    // ------------------------------------------------------------
+    // FORMATEAR MONEDA
+    // ------------------------------------------------------------
+    function formatCurrency(value) {
+      return "$ " + value.toLocaleString("es-CO");
+    }
+
+    // ------------------------------------------------------------
+    // NOTIFICACIÓN TEMPORAL
+    // ------------------------------------------------------------
+    function mostrarNotificacion(texto) {
+      notificacionMesero.textContent = texto;
+      notificacionMesero.classList.remove("hidden");
+
+      setTimeout(() => {
+        notificacionMesero.classList.add("hidden");
+      }, 3000);
+    }
+
+    // ------------------------------------------------------------
+    // CLASE CSS SEGÚN ESTADO
+    // ------------------------------------------------------------
+    function getEstadoClase(estado) {
+      if (estado === "Pendiente") return "status-pendiente";
+      if (estado === "Por entregar a la mesa") return "status-listo";
+      return "";
+    }
+
+    // ------------------------------------------------------------
+    // RENDER PRINCIPAL DE LA VISTA COCINA
+    // ------------------------------------------------------------
+    function renderPedidos() {
+      // Limpiar lista antes de volver a dibujar
+      listaPedidos.innerHTML = "";
+
+      // Tomar pedidos reales desde localStorage
+      // Cocina muestra todo excepto entregados
+      const pedidos = getPedidosStorage().filter(p => p.estado !== "Entregado");
+
+      // Actualizar contador
+      contadorPedidos.textContent =
+        pedidos.length + (pedidos.length === 1 ? " pedido" : " pedidos");
+
+      // Mostrar estado vacío si no hay pedidos
+      emptyState.classList.toggle("hidden", pedidos.length > 0);
+
+      // Recorrer pedidos en el orden en que fueron guardados
+      pedidos.forEach((pedido) => {
+        const fragment = pedidoTemplate.content.cloneNode(true);
+
+        // Datos principales
+        fragment.querySelector('[data-role="codigo"]').textContent = pedido.id;
+        fragment.querySelector('[data-role="mesa"]').textContent = pedido.mesa;
+        fragment.querySelector('[data-role="hora"]').textContent = "Hora: " + pedido.hora;
+
+        // Estado
+        const estado = fragment.querySelector('[data-role="estado"]');
+        estado.textContent = pedido.estado;
+        estado.classList.add(getEstadoClase(pedido.estado));
+
+        // Botón para marcar listo
+        const btnEstado = fragment.querySelector('[data-role="cambiarEstadoBtn"]');
+
+        if (pedido.estado === "Por entregar a la mesa") {
+          btnEstado.disabled = true;
+          btnEstado.textContent = "Ya listo";
+          btnEstado.classList.add("btn-disabled");
+        } else {
+          btnEstado.addEventListener("click", () => {
+            // Leer la versión actual de storage
+            const data = getPedidosStorage();
+
+            // Buscar pedido por id
+            const index = data.findIndex(p => p.id === pedido.id);
+            if (index < 0) return;
+
+            // Cambiar estado
+            data[index].estado = "Por entregar a la mesa";
+
+            // Guardar nuevamente
+            setPedidosStorage(data);
+
+            // Volver a pintar
+            renderPedidos();
+
+            // Mostrar aviso visual
+            mostrarNotificacion(
+              "El pedido " + pedido.id + " ya está listo para entregar en " + pedido.mesa + "."
+            );
+          });
+        }
+
+        // Contenedor de ítems
+        const itemsContainer = fragment.querySelector('[data-role="items"]');
+
+        // Pintar detalle de ítems
+        pedido.items.forEach(item => {
+          const itemCard = document.createElement("div");
+          itemCard.className = "item-line";
+
+          const adiciones = item.additions && item.additions.length
+            ? '<div class="tags">' +
+              item.additions
+                .map(a => `<span class="tag">Adición: ${a.name} ${formatCurrency(a.price)}</span>`)
+                .join("") +
+              '</div>'
+            : "";
+
+          const paraLlevar = item.paraLlevar
+            ? '<div class="tags"><span class="tag tag-delivery">Para llevar +$ 1.000</span></div>'
+            : "";
+
+          itemCard.innerHTML = `
+            <div class="item-main">
+              <strong>${item.quantity}x ${item.description}</strong>
+            </div>
+            <div class="item-sub">
+              Observación: ${item.observation || "Sin observaciones"}
+            </div>
+            ${adiciones}
+            ${paraLlevar}
+            <div class="item-total">Subtotal: ${formatCurrency(item.subtotal)}</div>
+          `;
+
+          itemsContainer.appendChild(itemCard);
+        });
+
+        listaPedidos.appendChild(fragment);
+      });
+    }
+
+    // ------------------------------------------------------------
+    // ESCUCHAR CAMBIOS DE OTRA PESTAÑA
+    // ------------------------------------------------------------
+    window.addEventListener("storage", (event) => {
+      if (event.key === STORAGE_PEDIDOS) {
+        renderPedidos();
+      }
+    });
+
+    // ------------------------------------------------------------
+    // INICIO
+    // ------------------------------------------------------------
+    renderPedidos();
+  </script>
+</body>
+</html>
