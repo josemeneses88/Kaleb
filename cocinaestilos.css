@@ -15,6 +15,7 @@
   --orange-soft: #fff4df;
   --blue-soft: #edf5ff;
   --blue-text: #1d4ed8;
+  --gray-soft: #f8fafc;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
 }
 
@@ -28,7 +29,7 @@ body {
 }
 
 .container {
-  max-width: 920px;
+  max-width: 960px;
   margin: 0 auto;
 }
 
@@ -51,6 +52,11 @@ body {
 
 .section {
   padding: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section:last-child {
+  border-bottom: none;
 }
 
 .section-title {
@@ -82,6 +88,32 @@ body {
   font-weight: 700;
 }
 
+.history-pill {
+  background: var(--gray-soft);
+  color: #374151;
+}
+
+/* =====================================================
+   FILTRO DE FECHA
+   ===================================================== */
+
+.filter-section {
+  background: #fcfcfc;
+}
+
+.date-filter-box {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.date-filter-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .notification {
   margin-bottom: 18px;
   padding: 14px 16px;
@@ -97,6 +129,10 @@ body {
   border-radius: 16px;
   background: #fafcfa;
   text-align: center;
+}
+
+.compact-empty {
+  padding: 24px 16px;
 }
 
 .empty-icon {
@@ -115,20 +151,23 @@ body {
   line-height: 1.5;
 }
 
-.kitchen-list {
+.kitchen-list,
+.history-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.pedido-card {
+.pedido-card,
+.history-card {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: #fff;
   overflow: hidden;
 }
 
-.pedido-head {
+.pedido-head,
+.history-card-top {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -138,19 +177,22 @@ body {
   background: #fafafa;
 }
 
-.pedido-head-right {
+.pedido-head-right,
+.history-status-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.pedido-code {
+.pedido-code,
+.history-code {
   font-size: 20px;
   font-weight: 700;
 }
 
-.pedido-meta {
+.pedido-meta,
+.history-meta {
   margin-top: 6px;
   display: flex;
   gap: 8px;
@@ -175,6 +217,11 @@ body {
   color: var(--green);
 }
 
+.status-entregado {
+  background: #eef2f7;
+  color: #334155;
+}
+
 .pedido-body {
   padding: 18px;
 }
@@ -186,13 +233,15 @@ body {
   font-weight: 700;
 }
 
-.pedido-items {
+.pedido-items,
+.history-items {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.item-line {
+.item-line,
+.history-item-line {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -250,6 +299,11 @@ body {
   color: #fff;
 }
 
+.btn-secondary {
+  background: #e9edf1;
+  color: #374151;
+}
+
 .btn-small {
   padding: 10px 14px;
   font-size: 13px;
@@ -259,6 +313,51 @@ body {
   background: #e5e7eb;
   color: #6b7280;
   cursor: not-allowed;
+}
+
+.history-section {
+  background: #fcfcfc;
+}
+
+.history-filters {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  color: #2f2f2f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--text);
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+}
+
+.history-times {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfcfd;
+  font-size: 14px;
+  color: #374151;
 }
 
 .hidden {
@@ -275,8 +374,19 @@ body {
   }
 
   .section-row,
-  .pedido-head {
+  .pedido-head,
+  .history-card-top,
+  .date-filter-box {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .history-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .date-filter-box {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 }

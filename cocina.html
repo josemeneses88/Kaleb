@@ -11,32 +11,93 @@
     <div class="card">
       <div class="header">COCINA</div>
 
-      <section class="section">
+      <!-- =====================================================
+           FILTRO GENERAL POR FECHA
+           Este calendario permite buscar pedidos por día.
+           Se usa tanto para activos como para histórico.
+           ===================================================== -->
+      <section class="section filter-section">
         <div class="section-row">
-          <h2 class="section-title no-margin">Pedidos registrados</h2>
-          <span class="mini-pill" id="contadorPedidos">0 pedidos</span>
+          <h2 class="section-title no-margin">Filtro de pedidos</h2>
         </div>
 
-        <!-- Notificación visual temporal -->
+        <div class="date-filter-box">
+          <div class="field">
+            <label for="filtroFechaPedido">Buscar pedidos por día</label>
+            <input type="date" id="filtroFechaPedido" />
+          </div>
+
+          <div class="date-filter-actions">
+            <button type="button" class="btn btn-secondary" id="btnHoy">Hoy</button>
+            <button type="button" class="btn btn-secondary" id="btnLimpiarFecha">Limpiar filtro</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           PEDIDOS ACTIVOS
+           ===================================================== -->
+      <section class="section">
+        <div class="section-row">
+          <h2 class="section-title no-margin">Pedidos activos</h2>
+          <span class="mini-pill" id="contadorPedidosActivos">0 pedidos</span>
+        </div>
+
         <div id="notificacionMesero" class="notification hidden">
           Pedido listo. Notificar al mesero para entregar a la mesa.
         </div>
 
-        <!-- Estado vacío -->
-        <div id="emptyState" class="empty-state hidden">
+        <div id="emptyStateActivos" class="empty-state hidden">
           <div class="empty-icon">🍳</div>
-          <h3>No hay pedidos en cocina</h3>
+          <h3>No hay pedidos activos en cocina</h3>
           <p>Los pedidos registrados por los meseros aparecerán aquí por orden de llegada.</p>
         </div>
 
-        <!-- Lista dinámica -->
-        <div id="listaPedidos" class="kitchen-list"></div>
+        <div id="listaPedidosActivos" class="kitchen-list"></div>
+      </section>
+
+      <!-- =====================================================
+           HISTÓRICO
+           ===================================================== -->
+      <section class="section history-section">
+        <div class="section-row">
+          <h2 class="section-title no-margin">Histórico de pedidos entregados</h2>
+          <span class="mini-pill history-pill" id="contadorHistorico">0 entregados</span>
+        </div>
+
+        <div class="history-filters">
+          <div class="field">
+            <label for="filtroBusquedaHistorico">Buscar</label>
+            <input
+              type="text"
+              id="filtroBusquedaHistorico"
+              placeholder="Buscar por pedido o mesa"
+            />
+          </div>
+
+          <div class="field">
+            <label for="filtroMesaHistorico">Mesa</label>
+            <select id="filtroMesaHistorico">
+              <option value="">Todas</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="emptyStateHistorico" class="empty-state compact-empty hidden">
+          <div class="empty-icon">📋</div>
+          <h3>No hay pedidos entregados aún</h3>
+          <p>Los pedidos entregados por el mesero quedarán guardados aquí como histórico.</p>
+        </div>
+
+        <div id="listaHistorico" class="history-list"></div>
       </section>
     </div>
   </div>
 
-  <!-- Template para cada pedido -->
-  <template id="pedidoTemplate">
+  <!-- =====================================================
+       TEMPLATE: PEDIDO ACTIVO
+       ===================================================== -->
+  <template id="pedidoActivoTemplate">
     <article class="pedido-card">
       <div class="pedido-head">
         <div>
@@ -63,45 +124,102 @@
     </article>
   </template>
 
+  <!-- =====================================================
+       TEMPLATE: HISTÓRICO
+       ===================================================== -->
+  <template id="pedidoHistoricoTemplate">
+    <article class="history-card">
+      <div class="history-card-top">
+        <div>
+          <div class="history-code" data-role="codigo"></div>
+          <div class="history-meta">
+            <span data-role="mesa"></span>
+            <span>•</span>
+            <span data-role="hora"></span>
+          </div>
+        </div>
+
+        <div class="history-status-wrap">
+          <span class="status-badge status-entregado">Entregado</span>
+        </div>
+      </div>
+
+      <div class="history-times">
+        <div><strong>Fecha pedido:</strong> <span data-role="fechaCreacion"></span></div>
+        <div><strong>Listo en cocina:</strong> <span data-role="fechaListo"></span></div>
+        <div><strong>Entregado:</strong> <span data-role="fechaEntregado"></span></div>
+      </div>
+
+      <div class="history-items" data-role="items"></div>
+    </article>
+  </template>
+
   <script>
-    // ------------------------------------------------------------
-    // CLAVE COMPARTIDA CON LA VISTA DEL MESERO
-    // ------------------------------------------------------------
+    // ============================================================
+    // CLAVE COMPARTIDA CON MESERO
+    // ============================================================
     const STORAGE_PEDIDOS = "restaurante_pedidos";
 
-    // ------------------------------------------------------------
+    // ============================================================
     // REFERENCIAS DEL DOM
-    // ------------------------------------------------------------
-    const listaPedidos = document.getElementById("listaPedidos");
-    const emptyState = document.getElementById("emptyState");
-    const contadorPedidos = document.getElementById("contadorPedidos");
-    const notificacionMesero = document.getElementById("notificacionMesero");
-    const pedidoTemplate = document.getElementById("pedidoTemplate");
+    // ============================================================
+    const listaPedidosActivos = document.getElementById("listaPedidosActivos");
+    const listaHistorico = document.getElementById("listaHistorico");
 
-    // ------------------------------------------------------------
-    // LEER PEDIDOS DESDE LOCALSTORAGE
-    // ------------------------------------------------------------
+    const emptyStateActivos = document.getElementById("emptyStateActivos");
+    const emptyStateHistorico = document.getElementById("emptyStateHistorico");
+
+    const contadorPedidosActivos = document.getElementById("contadorPedidosActivos");
+    const contadorHistorico = document.getElementById("contadorHistorico");
+
+    const notificacionMesero = document.getElementById("notificacionMesero");
+
+    const filtroBusquedaHistorico = document.getElementById("filtroBusquedaHistorico");
+    const filtroMesaHistorico = document.getElementById("filtroMesaHistorico");
+
+    // Nuevo filtro por fecha
+    const filtroFechaPedido = document.getElementById("filtroFechaPedido");
+    const btnHoy = document.getElementById("btnHoy");
+    const btnLimpiarFecha = document.getElementById("btnLimpiarFecha");
+
+    const pedidoActivoTemplate = document.getElementById("pedidoActivoTemplate");
+    const pedidoHistoricoTemplate = document.getElementById("pedidoHistoricoTemplate");
+
+    // ============================================================
+    // STORAGE
+    // ============================================================
     function getPedidosStorage() {
       return JSON.parse(localStorage.getItem(STORAGE_PEDIDOS) || "[]");
     }
 
-    // ------------------------------------------------------------
-    // GUARDAR PEDIDOS EN LOCALSTORAGE
-    // ------------------------------------------------------------
     function setPedidosStorage(data) {
       localStorage.setItem(STORAGE_PEDIDOS, JSON.stringify(data));
     }
 
-    // ------------------------------------------------------------
-    // FORMATEAR MONEDA
-    // ------------------------------------------------------------
+    // ============================================================
+    // HELPERS
+    // ============================================================
     function formatCurrency(value) {
-      return "$ " + value.toLocaleString("es-CO");
+      return "$ " + Number(value || 0).toLocaleString("es-CO");
     }
 
-    // ------------------------------------------------------------
-    // NOTIFICACIÓN TEMPORAL
-    // ------------------------------------------------------------
+    function formatDateTime(value) {
+      if (!value) return "No registrado";
+
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+
+      return date.toLocaleString("es-CO");
+    }
+
+    // Convierte una fecha ISO a YYYY-MM-DD para comparar con input date
+    function toInputDate(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toISOString().split("T")[0];
+    }
+
     function mostrarNotificacion(texto) {
       notificacionMesero.textContent = texto;
       notificacionMesero.classList.remove("hidden");
@@ -111,48 +229,78 @@
       }, 3000);
     }
 
-    // ------------------------------------------------------------
-    // CLASE CSS SEGÚN ESTADO
-    // ------------------------------------------------------------
     function getEstadoClase(estado) {
       if (estado === "Pendiente") return "status-pendiente";
       if (estado === "Por entregar a la mesa") return "status-listo";
+      if (estado === "Entregado") return "status-entregado";
       return "";
     }
 
-    // ------------------------------------------------------------
-    // RENDER PRINCIPAL DE LA VISTA COCINA
-    // ------------------------------------------------------------
-    function renderPedidos() {
-      // Limpiar lista antes de volver a dibujar
-      listaPedidos.innerHTML = "";
+    // ============================================================
+    // NORMALIZAR PEDIDOS
+    // ============================================================
+    function normalizarPedidos(data) {
+      return data.map(pedido => ({
+        ...pedido,
+        fechaCreacion: pedido.fechaCreacion || null,
+        fechaListoCocina: pedido.fechaListoCocina || null,
+        fechaEntregado: pedido.fechaEntregado || null,
+        items: Array.isArray(pedido.items) ? pedido.items : []
+      }));
+    }
 
-      // Tomar pedidos reales desde localStorage
-      // Cocina muestra todo excepto entregados
-      const pedidos = getPedidosStorage().filter(p => p.estado !== "Entregado");
+    // ============================================================
+    // FILTRO GLOBAL POR DÍA
+    // Si el usuario elige una fecha, solo se muestran pedidos
+    // creados ese mismo día.
+    // ============================================================
+    function filtrarPorFecha(lista) {
+      const fechaSeleccionada = filtroFechaPedido.value;
+      if (!fechaSeleccionada) return lista;
 
-      // Actualizar contador
-      contadorPedidos.textContent =
-        pedidos.length + (pedidos.length === 1 ? " pedido" : " pedidos");
+      return lista.filter(pedido => {
+        const fechaPedido = toInputDate(pedido.fechaCreacion);
+        return fechaPedido === fechaSeleccionada;
+      });
+    }
 
-      // Mostrar estado vacío si no hay pedidos
-      emptyState.classList.toggle("hidden", pedidos.length > 0);
+    // ============================================================
+    // PEDIDOS ACTIVOS
+    // ============================================================
+    function renderPedidosActivos() {
+      listaPedidosActivos.innerHTML = "";
 
-      // Recorrer pedidos en el orden en que fueron guardados
-      pedidos.forEach((pedido) => {
-        const fragment = pedidoTemplate.content.cloneNode(true);
+      const pedidos = normalizarPedidos(getPedidosStorage());
 
-        // Datos principales
+      // Solo activos
+      let activos = pedidos.filter(p => p.estado !== "Entregado");
+
+      // Aplicar filtro por fecha del pedido
+      activos = filtrarPorFecha(activos);
+
+      // Mantener orden por creación
+      activos.sort((a, b) => {
+        const fechaA = a.fechaCreacion ? new Date(a.fechaCreacion).getTime() : 0;
+        const fechaB = b.fechaCreacion ? new Date(b.fechaCreacion).getTime() : 0;
+        return fechaA - fechaB;
+      });
+
+      contadorPedidosActivos.textContent =
+        activos.length + (activos.length === 1 ? " pedido" : " pedidos");
+
+      emptyStateActivos.classList.toggle("hidden", activos.length > 0);
+
+      activos.forEach((pedido) => {
+        const fragment = pedidoActivoTemplate.content.cloneNode(true);
+
         fragment.querySelector('[data-role="codigo"]').textContent = pedido.id;
         fragment.querySelector('[data-role="mesa"]').textContent = pedido.mesa;
         fragment.querySelector('[data-role="hora"]').textContent = "Hora: " + pedido.hora;
 
-        // Estado
-        const estado = fragment.querySelector('[data-role="estado"]');
-        estado.textContent = pedido.estado;
-        estado.classList.add(getEstadoClase(pedido.estado));
+        const estadoEl = fragment.querySelector('[data-role="estado"]');
+        estadoEl.textContent = pedido.estado;
+        estadoEl.classList.add(getEstadoClase(pedido.estado));
 
-        // Botón para marcar listo
         const btnEstado = fragment.querySelector('[data-role="cambiarEstadoBtn"]');
 
         if (pedido.estado === "Por entregar a la mesa") {
@@ -161,33 +309,25 @@
           btnEstado.classList.add("btn-disabled");
         } else {
           btnEstado.addEventListener("click", () => {
-            // Leer la versión actual de storage
-            const data = getPedidosStorage();
-
-            // Buscar pedido por id
+            const data = normalizarPedidos(getPedidosStorage());
             const index = data.findIndex(p => p.id === pedido.id);
             if (index < 0) return;
 
-            // Cambiar estado
             data[index].estado = "Por entregar a la mesa";
+            data[index].fechaListoCocina = new Date().toISOString();
 
-            // Guardar nuevamente
             setPedidosStorage(data);
 
-            // Volver a pintar
-            renderPedidos();
+            renderTodo();
 
-            // Mostrar aviso visual
             mostrarNotificacion(
               "El pedido " + pedido.id + " ya está listo para entregar en " + pedido.mesa + "."
             );
           });
         }
 
-        // Contenedor de ítems
         const itemsContainer = fragment.querySelector('[data-role="items"]');
 
-        // Pintar detalle de ítems
         pedido.items.forEach(item => {
           const itemCard = document.createElement("div");
           itemCard.className = "item-line";
@@ -219,23 +359,165 @@
           itemsContainer.appendChild(itemCard);
         });
 
-        listaPedidos.appendChild(fragment);
+        listaPedidosActivos.appendChild(fragment);
       });
     }
 
-    // ------------------------------------------------------------
-    // ESCUCHAR CAMBIOS DE OTRA PESTAÑA
-    // ------------------------------------------------------------
+    // ============================================================
+    // CARGAR FILTRO DE MESA PARA HISTÓRICO
+    // ============================================================
+    function cargarOpcionesMesaHistorico() {
+      const pedidos = normalizarPedidos(getPedidosStorage());
+      let historico = pedidos.filter(p => p.estado === "Entregado");
+
+      // También respetar filtro de fecha
+      historico = filtrarPorFecha(historico);
+
+      const mesas = [...new Set(historico.map(p => p.mesa))].sort();
+
+      const valorActual = filtroMesaHistorico.value;
+      filtroMesaHistorico.innerHTML = '<option value="">Todas</option>';
+
+      mesas.forEach(mesa => {
+        const option = document.createElement("option");
+        option.value = mesa;
+        option.textContent = mesa;
+        filtroMesaHistorico.appendChild(option);
+      });
+
+      filtroMesaHistorico.value = mesas.includes(valorActual) ? valorActual : "";
+    }
+
+    // ============================================================
+    // HISTÓRICO
+    // ============================================================
+    function renderHistorico() {
+      listaHistorico.innerHTML = "";
+
+      const pedidos = normalizarPedidos(getPedidosStorage());
+      let historico = pedidos.filter(p => p.estado === "Entregado");
+
+      // Filtro global por fecha del pedido
+      historico = filtrarPorFecha(historico);
+
+      const textoBusqueda = filtroBusquedaHistorico.value.trim().toLowerCase();
+      const mesaSeleccionada = filtroMesaHistorico.value;
+
+      if (textoBusqueda) {
+        historico = historico.filter(pedido => {
+          return (
+            pedido.id.toLowerCase().includes(textoBusqueda) ||
+            pedido.mesa.toLowerCase().includes(textoBusqueda)
+          );
+        });
+      }
+
+      if (mesaSeleccionada) {
+        historico = historico.filter(pedido => pedido.mesa === mesaSeleccionada);
+      }
+
+      // Ordenar por fecha de entrega descendente
+      historico.sort((a, b) => {
+        const fechaA = a.fechaEntregado ? new Date(a.fechaEntregado).getTime() : 0;
+        const fechaB = b.fechaEntregado ? new Date(b.fechaEntregado).getTime() : 0;
+        return fechaB - fechaA;
+      });
+
+      contadorHistorico.textContent =
+        historico.length + (historico.length === 1 ? " entregado" : " entregados");
+
+      emptyStateHistorico.classList.toggle("hidden", historico.length > 0);
+
+      historico.forEach((pedido) => {
+        const fragment = pedidoHistoricoTemplate.content.cloneNode(true);
+
+        fragment.querySelector('[data-role="codigo"]').textContent = pedido.id;
+        fragment.querySelector('[data-role="mesa"]').textContent = pedido.mesa;
+        fragment.querySelector('[data-role="hora"]').textContent = "Hora pedido: " + pedido.hora;
+        fragment.querySelector('[data-role="fechaCreacion"]').textContent = formatDateTime(pedido.fechaCreacion);
+        fragment.querySelector('[data-role="fechaListo"]').textContent = formatDateTime(pedido.fechaListoCocina);
+        fragment.querySelector('[data-role="fechaEntregado"]').textContent = formatDateTime(pedido.fechaEntregado);
+
+        const itemsContainer = fragment.querySelector('[data-role="items"]');
+
+        pedido.items.forEach(item => {
+          const itemLine = document.createElement("div");
+          itemLine.className = "history-item-line";
+
+          const adiciones = item.additions && item.additions.length
+            ? '<div class="tags">' +
+              item.additions
+                .map(a => `<span class="tag">Adición: ${a.name} ${formatCurrency(a.price)}</span>`)
+                .join("") +
+              '</div>'
+            : "";
+
+          const paraLlevar = item.paraLlevar
+            ? '<div class="tags"><span class="tag tag-delivery">Para llevar +$ 1.000</span></div>'
+            : "";
+
+          itemLine.innerHTML = `
+            <div class="item-main">
+              <strong>${item.quantity}x ${item.description}</strong>
+            </div>
+            <div class="item-sub">
+              Observación: ${item.observation || "Sin observaciones"}
+            </div>
+            ${adiciones}
+            ${paraLlevar}
+            <div class="item-total">Subtotal: ${formatCurrency(item.subtotal)}</div>
+          `;
+
+          itemsContainer.appendChild(itemLine);
+        });
+
+        listaHistorico.appendChild(fragment);
+      });
+    }
+
+    // ============================================================
+    // RENDER GENERAL
+    // ============================================================
+    function renderTodo() {
+      renderPedidosActivos();
+      cargarOpcionesMesaHistorico();
+      renderHistorico();
+    }
+
+    // ============================================================
+    // EVENTOS DE FILTROS
+    // ============================================================
+    filtroBusquedaHistorico.addEventListener("input", renderHistorico);
+    filtroMesaHistorico.addEventListener("change", renderHistorico);
+
+    // Cuando cambia el calendario, refrescar todo
+    filtroFechaPedido.addEventListener("change", renderTodo);
+
+    // Botón para seleccionar hoy rápidamente
+    btnHoy.addEventListener("click", () => {
+      filtroFechaPedido.value = new Date().toISOString().split("T")[0];
+      renderTodo();
+    });
+
+    // Botón para quitar filtro de fecha
+    btnLimpiarFecha.addEventListener("click", () => {
+      filtroFechaPedido.value = "";
+      renderTodo();
+    });
+
+    // ============================================================
+    // ESCUCHAR CAMBIOS DESDE OTRA PESTAÑA
+    // ============================================================
     window.addEventListener("storage", (event) => {
       if (event.key === STORAGE_PEDIDOS) {
-        renderPedidos();
+        renderTodo();
       }
     });
 
-    // ------------------------------------------------------------
+    // ============================================================
     // INICIO
-    // ------------------------------------------------------------
-    renderPedidos();
+    // ============================================================
+    renderTodo();
   </script>
 </body>
 </html>
